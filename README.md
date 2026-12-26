@@ -1,38 +1,39 @@
-# 公交车停车排序（Bus Jam）
+# 公交车停车排序（抖音小游戏）
 
-一个原创的竖屏休闲益智小游戏首版工程。当前交付包含可直接运行的浏览器试玩版、50关数据、独立游戏规则引擎、自动化测试和抖音小游戏接入说明。
+Cocos Creator 3.8.x + TypeScript，竖屏 720×1280，50 关。
 
-## 当前实现
-- 竖屏自适应 Canvas 游戏画面，3D卡通风格配色与圆角车辆造型。
-- 50个递进关卡数据；每关乘客队列由连续颜色段构成，每段1–3人，每辆车容量3。
-- 点击车辆接走当前队首同色乘客；错误颜色不会消耗车辆。
-- 撤销、提示、重玩、通关弹窗、关卡进度本地保存。
-- 规则引擎与界面分离，Node.js 内置测试覆盖关卡结构、正确/错误选择、撤销和提示。
+## 玩法
+车辆停在多条车道中，只有每条车道最前面的车可点。点击后车辆进入有限停车位，
+队首乘客自动登上颜色匹配的已停车辆，坐满自动发车腾位。停车位堵满且接不到
+队首乘客即失败——调度顺序就是核心博弈。支持撤销、求解器提示、重玩、暂停、
+选关、星级/金币、局内进度存档恢复、新手引导。
 
-## 运行
-需要 Node.js 18+（只用于测试）和 Python 3。
+## 目录
+- `assets/scenes/Main.scene` 主场景（Canvas + 相机 + BusJamGame 脚本）
+- `assets/scripts/BusJamGame.ts` 代码驱动 UI（站台/停车位/车道/弹窗/动画/音效）
+- `assets/scripts/core/GameCore.ts` 纯逻辑：关卡生成、规则、求解器、存档校验（Node 可测）
+- `assets/scripts/DouyinAdapter.ts` 抖音 tt API 适配（存档/生命周期/安全区/震动/分享/网络）
+- `assets/scripts/AdService.ts` 广告接口预留（无虚假 ID，未配置时明确返回 not_configured）
+- `assets/resources/` 程序化生成的卡通素材与音效（`tools/generate_assets.py` 可复现）
+- `tests/` 自动化测试；`tools/verify-levels.mjs` 50 关验证
+- `legacy-web/` v0.2 网页版（仅作参考，不随小游戏发布）
+- `docs/` 审计报告、50 关验证报告、交付说明、抖音 QA 清单
 
+## 本地验证（无需 Creator）
 ```bash
-npm test
-npm run serve
+npm test                  # 15 项自动化测试
+npm run verify:levels     # 50 关可解性 + 解路径实跑
+python3 tools/generate_assets.py   # 重新生成素材/音效
 ```
-浏览器打开 `http://localhost:8080`。也可直接用支持 ES Modules 的静态服务器运行。
 
-## 重要：当前版本状态
-- `WEB_PLAYABLE`: 已提供浏览器可运行原型源码。
-- `LEVEL_DATA_READY`: 50关数据已生成并由结构测试验证。
-- `UNIT_TESTS`: 需在目标机器运行 `npm test`，以实际输出为准。
-- `DOUYIN_BUILD`: **未验证**。当前还不是可直接上传的抖音小游戏包。
-- `UPLOAD_READY / SUBMITTED / APPROVED / PUBLISHED`: **均未达成**。
+## 在 Cocos Creator 中打开
+1. 用 Cocos Creator 3.8.x 打开本目录（项目根目录）。
+2. 双击 `assets/scenes/Main.scene`；若脚本组件未自动挂载，选中 Canvas 节点，
+   在 Inspector 中 Add Component → 搜索 `BusJamGame` 手动挂载一次并保存场景
+   （手写场景的脚本引用在个别 Creator 版本会被导入器丢弃，手动挂载后即固化）。
+3. 预览运行；构建平台选择「抖音小游戏」，填入自己的 AppID 后构建。
+4. 广告：上线前在 `assets/scripts/AdService.ts` 的 `AD_CONFIG` 填入
+   抖音开放平台创建的真实广告位 ID。
 
-## 抖音小游戏适配下一步
-1. 使用已安装并确认版本的 Cocos Creator（建议3.8 LTS系列）建立抖音小游戏工程。
-2. 将 `src/engine.js`、`src/levels.js` 作为纯逻辑模块迁入 Cocos TypeScript/JavaScript 脚本；用 Cocos 节点与触摸事件替换 HTML Canvas 绘制层。
-3. 接入抖音小游戏生命周期、屏幕适配、存档 API、分享与激励视频 API；广告必须使用开发者后台真实创建的广告位 ID。
-4. 在抖音开发者工具中进行真机预览、性能与兼容性测试，再构建上传包。
-5. 由开发者账号持有人完成资质、隐私合规、类目选择、提交审核与发布。
-
-`douyin/PORTING_CHECKLIST.md` 记录了平台迁移核验项。不要把网页试玩通过当作抖音端通过。
-
-## 素材说明
-`assets/concept-art.png` 是本项目的视觉概念图，用作美术方向参考，不是游戏内可交互素材。当前车辆和场景由 Canvas 原生绘制，避免把一张静态图伪装成游戏。
+## 状态
+见 `docs/DELIVERY.md` 的 12 项状态表。未经批准不提交审核、不发布。

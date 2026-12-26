@@ -1,1 +1,15 @@
-{"name":"bus-jam-douyin","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test","serve":"python3 -m http.server 8080"}}
+{
+  "name": "bus-jam-douyin",
+  "version": "0.3.0",
+  "private": true,
+  "description": "公交车停车排序 - 抖音小游戏 (Cocos Creator 3.8.x + TypeScript)",
+  "creator": {
+    "version": "3.8.3"
+  },
+  "uuid": "41605caf-82c2-5e36-99a6-48e5ca8af08e",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "verify:levels": "node tools/verify-levels.mjs",
+    "assets": "python3 tools/generate_assets.py"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "__version__": "1.0.0",
+  "modules": {
+    "cache": {},
+    "includeModules": [
+      "2d",
+      "ui",
+      "audio",
+      "tween",
+      "gfx-webgl2"
+    ]
+  }
+}
